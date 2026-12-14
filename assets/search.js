@@ -59,8 +59,41 @@
     TOTN += it.n;
   });
 
+  /* ---------- 语义联想词库 ---------- */
+  var SYN = window.__STAMP_SYN || [];
+  // 查询命中的联想组 → { words:[联想词], from:[命中词] }
+  function associations(qf, toks) {
+    var found = [], add = [], from = [], g, i, w, wf, hit;
+    for (g = 0; g < SYN.length; g++) {
+      hit = false;
+      for (i = 0; i < SYN[g].length; i++) {
+        wf = fold(SYN[g][i]);
+        if (qf === wf || qf.indexOf(wf) > -1 || wf.indexOf(qf) > -1) {
+          from.push(SYN[g][i]);
+          hit = true;
+        } else if (toks.indexOf(wf) > -1) {
+          from.push(SYN[g][i]);
+          hit = true;
+        }
+      }
+      if (hit) {
+        for (i = 0; i < SYN[g].length; i++) {
+          w = SYN[g][i];
+          if (add.indexOf(w) < 0) add.push(w);
+        }
+        found.push(SYN[g]);
+      }
+    }
+    // 只保留不同于查询词的联想词
+    var out = add.filter(function (w) {
+      var wf = fold(w);
+      return qf !== wf && qf.indexOf(wf) < 0 && wf.indexOf(qf) < 0;
+    });
+    return { words: out, from: from, groups: found };
+  }
+
   /* ---------- 打分 ---------- */
-  function scoreOf(it, qf, qk, toks) {
+  function baseScore(it, qf, qk, toks) {
     var j, t, s = 0;
     for (j = 0; j < toks.length; j++) {
       t = toks[j];
@@ -77,8 +110,27 @@
 
     if (it.tf.indexOf(qf) > -1) s = Math.max(s, 400);
     if (String(it.year) === qk) s = Math.max(s, 460);
-    if (!s) s = 80;
     return s;
+  }
+  // 返回 {s, via}：via 为命中的联想词（空表示直接命中）
+  function scoreOf(it, qf, qk, toks, assoc) {
+    var s = baseScore(it, qf, qk, toks);
+    if (s) return { s: s, via: '' };
+    if (!assoc || !assoc.words.length) return { s: 0, via: '' };
+    // 联想匹配：命中任一同义词即算，分数低于直接命中
+    var best = 0, via = '';
+    for (var i = 0; i < assoc.words.length; i++) {
+      var wf = fold(assoc.words[i]);
+      if (it.nf.indexOf(wf) > -1) {
+        if (wf.length > best) { best = wf.length; via = assoc.words[i]; }
+      } else if (it.tf.indexOf(wf) > -1) {
+        if (260 > best) { best = 260; via = assoc.words[i]; }
+      } else if (it.hay.indexOf(wf) > -1) {
+        if (120 > best) { best = 120; via = assoc.words[i]; }
+      }
+    }
+    if (!best) return { s: 0, via: '' };
+    return { s: 300 + best, via: via };
   }
 
   /* ---------- 高亮 ---------- */
@@ -186,25 +238,32 @@
     hint.hidden = false;
     var qk = qf.replace(/[\s.·]/g, '');
     var toks = qf.split(' ').filter(Boolean);
-    var hits = [], i, s;
+    var assoc = associations(qf, toks);
+    var hits = [], i, r;
     for (i = 0; i < ITEMS.length; i++) {
-      s = scoreOf(ITEMS[i], qf, qk, toks);
-      if (s > 0) hits.push([s, i]);
+      r = scoreOf(ITEMS[i], qf, qk, toks, assoc);
+      if (r.s > 0) hits.push([r.s, i, r.via]);
     }
-    hits.sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; });
+    hits.sort(function (a, b) { return b[0] - a[0] || (a[2] ? 1 : 0) - (b[2] ? 1 : 0) || a[1] - b[1]; });
 
     if (!hits.length) {
-      hint.textContent = '没有匹配的邮票';
+      hint.textContent = '没有匹配的邮票' + (assoc.words.length ? '（已尝试联想 ' + assoc.words.slice(0, 8).join('、') + '）' : '');
       res.innerHTML = '<div class="srch-empty">没有找到“' + esc(q) + '”<br>' +
         '可试志号（普5、J1、2014-20）、票名（长城）、图名（黄山）或年份（1998）</div>';
       rows = []; sel = -1; return;
     }
 
     var top = hits.slice(0, LIMIT), h = '';
-    hint.textContent = '匹配 ' + hits.length + ' 套' + (hits.length > LIMIT ? '，显示前 ' + LIMIT + ' 套' : '');
+    var viaCnt = hits.filter(function (p) { return !!p[2]; }).length;
+    var asTxt = assoc.words.length
+      ? ' · 已联想「' + assoc.from.slice(0, 3).join('、') + '」→ ' + assoc.words.slice(0, 6).join('、') +
+        (assoc.words.length > 6 ? '…' : '')
+      : '';
+    hint.textContent = '匹配 ' + hits.length + ' 套' + (viaCnt ? '（含 ' + viaCnt + ' 套联想）' : '') +
+      (hits.length > LIMIT ? '，显示前 ' + LIMIT + ' 套' : '') + asTxt;
     top.forEach(function (p, k) {
-      var it = ITEMS[p[1]];
-      var sn = (it.nf.indexOf(qf) < 0) ? snip(it, qf) : '';
+      var it = ITEMS[p[1]], via = p[2] || '';
+      var sn = (it.nf.indexOf(qf) < 0 && !via) ? snip(it, qf) : '';
       h += '<a class="sres' + (it.img ? '' : ' nothumb') + '" href="' + it.page + '#' + it.cid + '" data-k="' + k + '">' +
         (it.img ? '<span class="sthumb"><img src="' + esc(it.img) + '" alt="" width="56" height="42" ' +
           'loading="lazy" decoding="async" onerror="this.parentNode.style.visibility=\'hidden\'"></span>' : '') +
@@ -214,6 +273,7 @@
           '<span class="smeta"><em>' + esc(it.mod) + '</em>' +
             (it.date || (it.year ? it.year + ' 年' : '')) +
             (it.n ? ' · 全套 ' + it.n + ' 枚' : '') +
+            (via ? ' <i class="stag via">联想·' + esc(via) + '</i>' : '') +
             (it.tags ? ' <i class="stag' + (it.tags.indexOf('未发行') > -1 ? ' warn' : '') + '">' +
               esc(it.tags) + '</i>' : '') +
           '</span>' +
