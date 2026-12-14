@@ -85,15 +85,19 @@
     return a ? a.closest('.card') : null;
   }
 
-  /* 退出大图后，把页面定位到"当前正在看的这一套" */
+  /* 退出大图后，把页面定位到"当前正在看的这一套"，并展开其详情 */
   function syncToCard() {
     var card = currentCard();
     if (!card) return;
+    // 先展开当前这套（若已展开则不动），让"定位到介绍"仍然成立
+    if (window.__openCard) window.__openCard(card);
+    // sticky 顶栏 56px + 年份跳转条约 54px，留出安全距离
+    var SAFE_TOP = 120;
     var r = card.getBoundingClientRect();
     var vh = window.innerHeight;
-    var inView = r.top >= 54 && r.bottom <= vh - 4;
+    var inView = r.top >= SAFE_TOP - 6 && r.top <= vh * 0.5;
     if (!inView) {
-      var y = window.pageYOffset + r.top - Math.max(54, (vh - Math.min(r.height, vh - 80)) / 2);
+      var y = window.pageYOffset + r.top - SAFE_TOP;
       y = Math.max(0, y);
       var far = Math.abs(y - window.pageYOffset) > vh * 2.5;
       window.scrollTo({ top: y, behavior: far ? 'auto' : 'smooth' });
@@ -104,6 +108,10 @@
     clearTimeout(hlTimer);
     hlTimer = setTimeout(function () { card.classList.remove('flash'); }, 2000);
     try { history.replaceState(null, '', '#' + card.id); } catch (e) {}
+    // 展开会改变卡片高度，下一帧再校准一次预览对齐
+    requestAnimationFrame(function () {
+      if (window.__alignCards) window.__alignCards();
+    });
   }
 
   function close() {
