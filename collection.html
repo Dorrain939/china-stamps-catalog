@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的集邮册 · 中国邮政邮票全集图录</title>
+<link rel="stylesheet" href="assets/site.css?v=4">
+<link rel="stylesheet" href="assets/collection.css?v=11">
+</head>
+<body class="mod-book">
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="mark">邮</span><span class="bt">中国邮政邮票全集图录</span></a>
+  <nav class="mods"><a href="jite.html">老纪特</a><a href="wenge.html">文革时期</a><a href="jt.html">J、T</a><a href="biannian.html">编年票</a><a href="pu.html">普票</a><a href="collection.html" class="on">集邮册</a></nav>
+</header>
+<div class="hero hero-home">
+  <div class="hero-in">
+    <div class="kicker">LOCAL · 本机保存</div>
+    <h1>我的集邮册</h1>
+    <p class="sub">按新票与信销票分别记录每一枚的收藏数量，系统即时算出还缺哪一枚。记录只保存在这台设备的浏览器里。</p>
+  </div>
+</div>
+<main class="home-main">
+  <div class="bk-filter-panel">
+    <div class="bk-frow"><span class="bk-flab">模块</span><div class="bk-mods" id="bk-mods"></div></div>
+    <div class="bk-frow"><span class="bk-flab">票种</span><div class="bk-kinds" id="bk-kinds"></div></div>
+    <div class="bk-frow"><span class="bk-flab">收集状态</span><div class="bk-status-bar" id="bk-status"></div></div>
+    <div class="bk-frow"><span class="bk-flab">年份</span><div class="bk-years" id="bk-years"></div></div>
+  </div>
+  <div class="bk-tools">
+    <div class="bk-acts">
+      <button type="button" data-act="export">导出备份</button>
+      <button type="button" data-act="import">导入备份</button>
+      <button type="button" data-act="reset">清空全部</button>
+    </div>
+    <span class="bk-savetime" id="bk-savetime"></span>
+  </div>
+  <div class="bk-sum" id="bk-sum"></div>
+  <div id="book-list"></div>
+  <section class="bk-miss-wrap">
+    <h2>缺票清单</h2>
+    <p class="bk-hint" id="bk-miss-hint">下面按当前票种列出尚未收集到的枚次。点志号可跳到介绍页那一套。</p>
+    <div id="bk-miss-list"></div>
+  </section>
+  <section class="note" style="margin-top:36px">
+    <h2>关于集邮册</h2>
+    <p>记录保存在本机浏览器（localStorage），刷新、关机都不丢；新票与信销票分开计数，可以为同一枚各记数量。换设备请点「导出备份」生成 JSON 文件，再到新设备「导入备份」恢复。清除浏览器数据会丢失记录，请务必备份。</p>
+    <p>在任一介绍页点右上角「进入集邮记录模式」，可在看题材介绍的同时直接记录；点「保存并退出」回到纯介绍视图。小图点击可看全套大图，每套右上角「看介绍 →」跳到对应介绍页。</p>
+  </section>
+</main>
+<footer class="foot"><p>共 1626 套 · 5574 枚 · 记录保存在本机浏览器</p><p><a href="index.html">返回总目录</a></p></footer>
+<input type="file" id="bk-file" accept="application/json,.json" hidden>
+<script src="assets/search-index.js?v=4"></script>
+<script src="assets/synonyms.js?v=4"></script>
+<script src="assets/collection-data.js?v=4"></script>
+<script src="assets/collection.js?v=11"></script>
+</body>
+</html>

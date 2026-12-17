@@ -1,0 +1,282 @@
+/* ---------- 集邮记录 ---------- */
+/* 卡片头部的收集进度徽标 */
+.own-badge{font:600 11.5px/1 var(--sans);color:var(--gold);
+  background:#faf3e5;border:1px solid #ead9b4;border-radius:999px;
+  padding:4px 9px;white-space:nowrap;font-variant-numeric:tabular-nums;order:5}
+.own-badge.full{color:#2f7a4f;background:#eaf5ee;border-color:#bcdcc8}
+
+/* 逐枚记录条（独立于折叠详情，始终可见） */
+.own-list{margin:12px 0 2px;border-top:1px dashed var(--line);padding-top:10px}
+.own-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;
+  font:600 12px/1.4 var(--sans);color:var(--mute)}
+.own-head .oh-act{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--accent);
+  background:none;border:0;padding:2px 4px;cursor:pointer}
+.own-head .oh-act:hover{text-decoration:underline}
+.own-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:5px 14px}
+.own-row{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 0;
+  border-bottom:1px dotted var(--line)}
+.own-row .on{flex:1 1 auto;min-width:0;font-size:12.5px;color:var(--ink2);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own-row.miss .on{color:var(--mute)}
+.own-row .om{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.own-row button{width:24px;height:22px;line-height:20px;text-align:center;
+  font:14px/1 var(--sans);color:var(--accent);background:var(--accent-soft);
+  border:1px solid #e7cfcb;border-radius:4px;cursor:pointer;padding:0;
+  -webkit-tap-highlight-color:transparent}
+.own-row button:hover{background:#f1dbd8}
+.own-row button:disabled{opacity:.35;cursor:default}
+.own-row .oc{min-width:22px;text-align:center;font:600 12.5px/1 var(--sans);
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.own-row.owned .oc{color:#2f7a4f}
+.own-dot{display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:#c9c3b8;margin-right:6px;vertical-align:1px}
+.own-row.owned .own-dot{background:#2f7a4f}
+.own-row.miss .own-dot{background:#d9a441}
+
+/* 顶部集邮册按钮 */
+.cbtn{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+  font:12.5px/1 var(--sans);color:#fff;background:var(--accent);
+  border:1px solid var(--accent);border-radius:6px;padding:8px 12px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.cbtn:hover{background:#8f2c23}
+.cbtn .cpct{font-variant-numeric:tabular-nums;opacity:.9}
+@media (max-width:720px){
+  .sbtn .kbd,.cbtn .kbd{display:none}
+  .cbtn{padding:7px 9px;font-size:12px}
+  .cbtn .ctxt{display:none}
+  .own-rows{grid-template-columns:1fr}
+}
+
+/* 集邮册面板 */
+#clb{position:fixed;inset:0;z-index:850;display:none;background:rgba(28,26,24,.42)}
+#clb.on{display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px}
+.clb-panel{width:min(880px,100%);max-height:88vh;background:var(--bg);border-radius:12px;
+  box-shadow:0 20px 60px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}
+.clb-bar{display:flex;align-items:center;gap:12px;padding:16px 20px;
+  border-bottom:1px solid var(--line);background:var(--panel)}
+.clb-bar h2{margin:0;font:600 18px/1.3 var(--serif)}
+.clb-bar .clb-tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.clb-bar button{font:12.5px/1 var(--sans);color:var(--ink2);background:#fff;
+  border:1px solid var(--line2);border-radius:5px;padding:7px 10px;cursor:pointer}
+.clb-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.clb-bar .clb-x{font-size:16px;padding:5px 10px}
+.clb-body{padding:18px 20px;overflow:auto}
+.clb-sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.clb-sum b{font:600 30px/1 var(--serif);color:var(--accent)}
+.clb-sum span{font-size:13px;color:var(--mute)}
+.clb-mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:10px;margin-bottom:20px}
+.clb-mod{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.clb-mod h3{margin:0 0 8px;font:600 13.5px/1.4 var(--serif)}
+.clb-mod .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.clb-mod .bar i{display:block;height:100%;background:var(--accent)}
+.clb-mod .num{font-size:11.5px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
+.clb-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.clb-tabs button{font:12.5px/1 var(--sans);color:var(--ink2);background:#fff;
+  border:1px solid var(--line2);border-radius:999px;padding:6px 12px;cursor:pointer}
+.clb-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.clb-miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}
+.clb-mi{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);
+  padding:4px 0;border-bottom:1px dotted var(--line)}
+.clb-mi a{color:var(--accent)}
+.clb-mi .mno{color:var(--mute);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.clb-empty{padding:30px;text-align:center;color:var(--mute);font-size:13.5px}
+.clb-hint{font-size:11.5px;color:var(--mute);margin-top:14px;line-height:1.8}
+@media print{
+  .cbtn,#clb,.own-head .oh-act,.own-row button{display:none!important}
+  .own-rows{display:block}
+}
+
+/* ========== v2 新票/信销票双计数 ========== */
+/* 每枚行改成：票名 + [新 −n+] [销 −u+] */
+.own-row .pair{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.own-row .pl{display:inline-flex;align-items:center;gap:2px}
+.own-row .pl i{font-style:normal;font-size:10.5px;color:var(--mute);margin-right:1px}
+.own-row .pl.new i{color:var(--accent)}
+.own-row .pl.used i{color:#3d6b8e}
+.own-row .pl button{width:22px;height:21px;line-height:19px;font-size:13px}
+.own-row .oc-n,.own-row .oc-u{min-width:18px;text-align:center;font:600 12px/1 var(--sans);
+  font-variant-numeric:tabular-nums;color:var(--ink)}
+.own-row .oc-n.neg,.own-row .oc-u.neg{color:var(--mute)}
+.own-row .pl.new .oc-n:not(.neg){color:#2f7a4f}
+.own-row .pl.used .oc-u:not(.neg){color:#3d6b8e}
+
+/* ---------- 介绍页：默认纯介绍，记录模式才显示记录条 ---------- */
+.own-badge,.own-list{display:none!important}
+body.rec-mode .own-badge{display:inline-block!important}
+body.rec-mode .own-list{display:block!important}
+.coll-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.recbtn{font:600 12.5px/1 var(--sans);color:#fff;background:var(--gold);
+  border:1px solid var(--gold);border-radius:6px;padding:8px 12px;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent}
+.recbtn:hover{filter:brightness(.95)}
+.recbtn.on{background:#2f7a4f;border-color:#2f7a4f}
+@media(max-width:720px){
+  .coll-actions{gap:5px}
+  .recbtn{padding:7px 8px;font-size:11.5px}
+}
+/* 记录模式下不折叠详情，保证介绍与记录同时可见 */
+body.rec-mode .card-detail{display:block!important}
+body.rec-mode .intro-peek{display:none!important}
+body.rec-mode .card-toggle{display:none!important}
+body.rec-mode .card{grid-template-columns:260px 1fr}
+
+/* ---------- 独立集邮册页 ---------- */
+body.mod-book .own-badge{display:inline-block!important}
+body.mod-book .own-list{display:block!important}
+.bk-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 0 4px;
+  border-bottom:1px solid var(--line);margin-bottom:18px}
+.bk-mods,.bk-views{display:flex;flex-wrap:wrap;gap:6px}
+.bk-views{margin-left:auto}
+.bk-mods button,.bk-views button{font:12.5px/1 var(--sans);color:var(--ink2);background:#fff;
+  border:1px solid var(--line2);border-radius:999px;padding:7px 13px;cursor:pointer}
+.bk-mods button.on,.bk-views button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.bk-acts{display:flex;gap:6px;flex-wrap:wrap}
+.bk-acts button{font:12px/1 var(--sans);color:var(--ink2);background:#fff;
+  border:1px solid var(--line2);border-radius:6px;padding:7px 11px;cursor:pointer}
+.bk-acts button:hover{border-color:var(--accent);color:var(--accent)}
+.bk-sum{margin:16px 0 4px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;box-shadow:var(--shadow)}
+.bk-pct{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bk-pct b{font:600 30px/1 var(--serif);color:var(--accent);font-variant-numeric:tabular-nums}
+.bk-pct span{font-size:13px;color:var(--ink2)}
+.bk-split{display:flex;gap:22px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);
+  font-size:12.5px;color:var(--mute)}
+.bk-split b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;margin:0 2px}
+.bk-jump{margin:6px 0 12px}
+.bk-card .fig img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;display:block}
+.bk-card .to-desc{margin-left:auto;font-size:12px;color:var(--accent);text-decoration:none}
+.bk-card .to-desc:hover{text-decoration:underline}
+.bk-card .own-rows{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.bk-miss-wrap{margin-top:36px;border-top:2px solid var(--line);padding-top:18px}
+.bk-miss-wrap h2{font:600 20px/1.4 var(--serif);margin:0 0 4px}
+.bk-miss-mod h4{font:600 13px/1.4 var(--sans);color:var(--accent);margin:16px 0 8px}
+.bk-miss-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:5px 14px}
+.bk-miss-rows a{color:var(--accent);text-decoration:none;flex:0 0 auto;font-size:12px}
+.bk-miss-rows span{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-miss-rows>*{padding:3px 0;border-bottom:1px dotted var(--line)}
+.bk-miss-rows a::after{content:' ';}
+.bk-hint{font-size:11.5px;color:var(--mute)}
+.bk-empty{padding:50px;text-align:center;color:var(--mute);font-size:14px}
+.coll-toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);
+  background:#1c1a18;color:#fff;font:13px/1 var(--sans);padding:11px 20px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:1200}
+.coll-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:720px){
+  body.rec-mode .card{grid-template-columns:1fr}
+  .bk-card .own-rows{grid-template-columns:1fr}
+  .bk-views{margin-left:0}
+}
+@media print{
+  .coll-actions,.recbtn,.own-head .oh-act,.own-row button,.bk-tools,.bk-acts{display:none!important}
+}
+
+/* 首页集邮册入口卡片 */
+.modcard-coll{margin-top:14px}
+.modcard-coll .mc-no{color:var(--accent)}
+
+/* ---------- 集邮册筛选面板（v3） ---------- */
+.bk-filter-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:6px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.bk-frow{display:flex;align-items:flex-start;gap:12px;padding:9px 0;
+  border-bottom:1px dashed var(--line)}
+.bk-frow:last-child{border-bottom:0}
+.bk-flab{flex:0 0 60px;font:600 12.5px/2.2 var(--sans);color:var(--mute);white-space:nowrap}
+.bk-mods,.bk-kinds,.bk-status-bar,.bk-years{display:flex;flex-wrap:wrap;gap:6px}
+.bk-mods button,.bk-kinds button,.bk-status-bar button,.bk-years button{
+  font:12.5px/1 var(--sans);color:var(--ink2);background:#fff;
+  border:1px solid var(--line2);border-radius:999px;padding:6px 12px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.bk-mods button:hover,.bk-kinds button:hover,.bk-status-bar button:hover,.bk-years button:hover{
+  border-color:var(--accent);color:var(--accent)}
+.bk-mods button.on,.bk-kinds button.on,.bk-status-bar button.on,.bk-years button.on{
+  background:var(--accent);border-color:var(--accent);color:#fff}
+.bk-years{max-height:96px;overflow:auto}
+.bk-years button{padding:5px 10px;font-size:12px}
+.bk-tools{margin-bottom:14px}
+.bk-pct em{font-style:normal;color:var(--gold);font-weight:600}
+/* 卡片上的收集状态标签 */
+.bk-status{font:600 11px/1 var(--sans);padding:4px 9px;border-radius:999px;white-space:nowrap;order:4}
+.bk-status.full{color:#2f7a4f;background:#eaf5ee;border:1px solid #bcdcc8}
+.bk-status.some{color:#a98547;background:#faf3e5;border:1px solid #ead9b4}
+.bk-status.none{color:var(--mute);background:#f4f2ed;border:1px solid var(--line)}
+@media(max-width:720px){
+  .bk-flab{flex-basis:52px;font-size:11.5px}
+  .bk-mods button,.bk-kinds button,.bk-status-bar button,.bk-years button{padding:6px 10px;font-size:12px}
+}
+
+/* ---------- 快捷「全新/全销」按钮做成明显方块（v4） ---------- */
+.own-head{gap:10px;flex-wrap:wrap;align-items:center}
+.own-head .oh-grp{display:inline-flex;align-items:center;gap:4px;margin-left:0}
+.own-head .oh-grp i{font-style:normal;font-size:11.5px;font-weight:600;margin-right:3px;color:var(--ink2)}
+.own-head .oh-grp.new i{color:var(--accent)}
+.own-head .oh-grp.used i{color:#3d6b8e}
+.own-head .oh-grp button{width:26px;height:24px;line-height:22px;text-align:center;
+  font:600 15px/1 var(--sans);border-radius:5px;cursor:pointer;padding:0;
+  border:1px solid transparent;-webkit-tap-highlight-color:transparent;transition:filter .12s}
+.own-head .oh-grp button:hover{filter:brightness(.94)}
+.own-head .oh-grp button:active{transform:translateY(1px)}
+.own-head .oh-grp.new button{color:#fff;background:#2f7a4f;border-color:#2f7a4f}
+.own-head .oh-grp.used button{color:#fff;background:#3d6b8e;border-color:#3d6b8e}
+.own-head .oh-clear{font:12px/1 var(--sans);color:var(--mute);background:#fff;
+  border:1px solid var(--line2);border-radius:5px;padding:6px 10px;cursor:pointer}
+.own-head .oh-clear:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:720px){
+  .own-head .oh-grp button{width:30px;height:28px;line-height:26px;font-size:16px}
+}
+.own-head .oh-title{margin-right:auto;font-weight:600;color:var(--mute)}
+
+/* ---------- 集邮册就地检索（v5） ---------- */
+.bk-search-row{align-items:center}
+.bk-search-wrap{position:relative;display:flex;align-items:center;flex:1 1 420px;min-width:200px;max-width:560px}
+.bk-search-ico{position:absolute;left:11px;display:flex;color:var(--mute);pointer-events:none}
+.bk-search-wrap input{width:100%;box-sizing:border-box;font:13px/1.4 var(--sans);color:var(--ink);
+  background:#fff;border:1px solid var(--line2);border-radius:999px;padding:9px 38px 9px 34px;outline:none}
+.bk-search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.bk-search-wrap input::placeholder{color:#b3aca0}
+.bk-search-wrap input::-webkit-search-cancel-button{display:none}
+.bk-search-wrap #bk-search-x{position:absolute;right:8px;width:24px;height:24px;line-height:22px;
+  text-align:center;border:0;background:transparent;color:var(--mute);font-size:13px;cursor:pointer;border-radius:50%}
+.bk-search-wrap #bk-search-x:hover{background:var(--line);color:var(--ink)}
+.bk-search-hint{font:12px/1.5 var(--sans);color:var(--mute);flex:1 1 auto;min-width:120px}
+.bk-search-hint.has{color:var(--accent)}
+.bk-search-hint.none{color:var(--gold)}
+.bk-via{font:600 10.5px/1 var(--sans);color:var(--accent);background:var(--accent-soft);
+  border:1px dashed #e0b9b4;border-radius:999px;padding:3px 8px;white-space:nowrap;order:4}
+@media(max-width:720px){
+  .bk-search-row{flex-wrap:wrap}
+  .bk-search-wrap{flex:1 1 100%;max-width:none}
+  .bk-search-hint{flex:1 1 100%;padding-left:2px}
+}
+
+/* ---------- 集邮册保存按钮（v6） ---------- */
+.bk-acts{align-items:center}
+.bk-acts .bk-save{font:600 12.5px/1 var(--sans);color:#fff;background:var(--accent);
+  border:1px solid var(--accent);border-radius:6px;padding:7px 16px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.bk-acts .bk-save:hover{background:#8f2c23}
+.bk-acts .bk-save.saved{background:#2f7a4f;border-color:#2f7a4f}
+.bk-savetime{font:12px/1 var(--sans);color:var(--mute);font-variant-numeric:tabular-nums;margin-left:2px}
+
+/* ========== 统一编辑闭环（v7）：默认只读，editing 才可编辑 ========== */
+/* 所有编辑控件默认隐藏 */
+.own-row button,.own-head .oh-grp,.own-head .oh-clear,
+.bk-acts .bk-save{display:none!important}
+/* 编辑态下显示 */
+body.editing .own-row button{display:block!important}
+body.editing .own-head .oh-grp{display:inline-flex!important}
+body.editing .own-head .oh-clear{display:inline-block!important}
+body.editing .bk-acts .bk-save{display:inline-block!important}
+/* 编辑态提示条 */
+body.editing .own-head::after{content:'编辑中';font:600 10.5px/1 var(--sans);
+  color:#fff;background:var(--accent);border-radius:999px;padding:3px 8px;margin-left:auto}
+/* 介绍页：own-list 显隐沿用 rec-mode（setEdit 同步切换），无需额外规则 */
+/* 编辑/保存按钮成对，统一主色 */
+.editbtn{font:600 12.5px/1 var(--sans);color:#fff;background:var(--accent);
+  border:1px solid var(--accent);border-radius:6px;padding:8px 12px;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent}
+.editbtn:hover{filter:brightness(.95)}
+.editbtn.on{background:#2f7a4f;border-color:#2f7a4f}
+@media(max-width:720px){.editbtn{padding:7px 8px;font-size:11.5px}}
+/* 修正：编辑中标签紧跟 oh-title 之后，不再额外顶开 */
+body.editing .own-head::after{margin-left:0}
